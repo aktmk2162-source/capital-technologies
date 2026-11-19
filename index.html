@@ -306,6 +306,10 @@ h2.sec-title{
 .film-frame video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#050911;}
 .film-caption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;padding:16px 20px;color:var(--text-2);font-size:13px;border-top:1px solid var(--line);}
 .film-caption span:last-child{font-family:var(--f-lat);color:var(--accent);font-size:11px;letter-spacing:.14em;}
+.film-archive{margin-top:36px;border-top:1px solid var(--line);padding-top:24px;}
+.film-archive summary{cursor:pointer;color:var(--text-2);font-size:15px;line-height:1.8;padding-block:8px;}
+.film-archive summary:hover{color:var(--accent-soft);}
+.film-archive .film-frame{margin-top:20px;}
 #brand-film{scroll-margin-top:100px;}
 
 /* ---------- ヴィジョン ---------- */
@@ -596,14 +600,29 @@ h2.sec-title{
   <!-- ===== ブランドムービー ===== -->
   <section class="brand-film" id="brand-film" aria-labelledby="film-title">
     <div class="wrap">
-      <p class="eyebrow">Brand Film</p>
-      <h2 class="sec-title" id="film-title">金融と経営、テクノロジーとAIを、一つに。</h2>
-      <p class="sec-lead" id="film-description">資本・財務戦略から経営改革、AIの実装へ。私たちの考え方を、60秒の映像でご紹介します。</p>
+      <p class="eyebrow">The Next Move — Brand Film</p>
+      <h2 class="sec-title" id="film-title">次の一手が、未来を変える。</h2>
+      <p class="sec-lead" id="film-description">コンサルティング、金融、そしてAI。経営の核心から資本戦略、技術の実装まで。私たちが目指す経営支援を、72秒の新作映像でご紹介します。</p>
+      <figure class="film-frame">
+        <video controls playsinline preload="none" width="1920" height="1080"
+          poster="assets/ct-the-next-move-20261119.jpg"
+          aria-label="THE NEXT MOVE — 経営・金融・AI ブランドムービー（72秒・音楽付き）"
+          aria-describedby="film-description next-film-caption">
+          <source src="assets/ct-the-next-move-20261119.mp4" type="video/mp4">
+          お使いのブラウザーでは動画を再生できません。<a href="assets/ct-the-next-move-20261119.mp4">新作ブランドムービーを開く</a>
+        </video>
+        <figcaption class="film-caption" id="next-film-caption">
+          <span>THE NEXT MOVE — 経営 × 金融 × AI</span>
+          <span>72 SECONDS / MUSIC ON</span>
+        </figcaption>
+      </figure>
+      <details class="film-archive">
+        <summary>前作「知能を、経営の力に。」を見る（60秒）</summary>
       <figure class="film-frame">
         <video controls playsinline preload="none" width="1920" height="1080"
           poster="assets/ct-brand-film-20260928.jpg"
           aria-label="キャピタル＆テクノロジーズ ブランドムービー（60秒・音楽付き）"
-          aria-describedby="film-description film-caption">
+          aria-describedby="film-caption">
           <source src="assets/ct-brand-film-20260928.mp4" type="video/mp4">
           お使いのブラウザーでは動画を再生できません。<a href="assets/ct-brand-film-20260928.mp4">ブランドムービーを開く</a>
         </video>
@@ -612,6 +631,7 @@ h2.sec-title{
           <span>60 SECONDS / MUSIC ON</span>
         </figcaption>
       </figure>
+      </details>
     </div>
   </section>
 
