@@ -810,6 +810,203 @@ h2.sec-title{
   <div class="wrap">
     <p class="copy">&copy; 2026 株式会社キャピタル＆テクノロジーズ</p>
     <p class="addr">千葉県野田市木間ケ瀬671-2</p>
+    <!-- analytics:start -->
+<style>
+#measure-panel[hidden],#measure-settings[hidden]{display:none!important}
+#measure-panel{box-sizing:border-box;position:fixed;z-index:9999;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-height:70vh;overflow:auto;width:min(430px,calc(100vw - 32px));padding:18px 20px;background:#101a2b;color:#edf2fb;border:1px solid #53617b;border-radius:12px;box-shadow:0 10px 34px #0004;font:14px/1.7 system-ui,sans-serif;text-align:left}
+#measure-panel p{font:inherit;color:inherit;margin:0 0 12px}
+#measure-panel strong{display:block;font-size:16px;margin-bottom:5px}
+#measure-panel div{display:flex;gap:10px}
+#measure-panel button{cursor:pointer;background:#182338;color:#f5cc93;border:1px solid #c29258;min-height:44px;flex:1;padding:6px;border-radius:6px;font:inherit}
+#measure-panel button:hover,#measure-panel button:focus-visible{background:#313f57;color:white}
+#measure-settings{font:inherit;font-size:13px;cursor:pointer;text-decoration:underline;text-underline-offset:4px;background:transparent;color:inherit;border:0;padding:8px}
+</style>
+<button type="button" id="measure-settings" hidden aria-controls="measure-panel">アクセス解析の設定</button>
+<aside id="measure-panel" hidden aria-label="アクセス解析の設定" lang="ja">
+  <strong>アクセス解析のご案内</strong>
+  <p>サイト改善のため、同意した場合に限り、閲覧箇所・流入元の分類・動画の再生状況・お問い合わせボタンの操作を米国のPostHogに送信します。画面の録画や入力内容の取得は行いません。</p>
+  <p>選択はページ下部からいつでも変更できます。</p>
+  <div><button type="button" data-choice="no">拒否する</button><button type="button" data-choice="yes">許可する</button></div>
+</aside>
+<script>
+// Browser-side allowlist. This file is inlined for each site by build.py.
+(() => {
+  'use strict';
+  const {site, origin, token} = {"site": "ct", "origin": "https://aktmk2162-source.github.io", "token": "phc_wRxoNWKQUbaDwoCoiogTZcx72j5m5QXrNbcR6GfMxVEK"};
+  if (location.origin !== origin || !/^phc_[a-zA-Z0-9_-]{32,}$/.test(token)) return;
+  const key = site + ':analytics-consent-v1', tab = key + ':visit';
+  const storage = (type, k, v) => {
+    try {
+      if (v === undefined) return window[type].getItem(k);
+      if (v === null) window[type].removeItem(k);
+      else window[type].setItem(k, v);
+    } catch { /* If storage is unavailable, apply the decision to this page only. */ }
+  };
+  const panel = document.getElementById('measure-panel');
+  const manage = document.getElementById('measure-settings');
+  if (!panel || !manage || !window.crypto?.randomUUID || !window.fetch) return;
+  const blocked = () => navigator.globalPrivacyControl === true || navigator.doNotTrack === '1';
+  const classify = () => {
+    const bucket = s => {
+      const domain = s.trim().toLowerCase();
+      for (const [name, re] of [
+        ['google', /(^|\.)google(\.com|\.co\.jp)?$/],
+        ['yahoo', /(^|\.)yahoo(\.com|\.co\.jp)?$/],
+        ['bing', /(^|\.)bing(\.com)?$/],
+        ['youtube', /(^|\.)(youtube(\.com)?|youtu\.be)$/],
+        ['facebook', /(^|\.)(facebook(\.com)?|fb)$/],
+        ['instagram', /(^|\.)(instagram(\.com)?|ig)$/],
+        ['x', /^(x|twitter|t\.co|x\.com|twitter\.com)$/],
+        ['line', /^(line|line\.me)$/]
+      ]) if (re.test(domain)) return name;
+    };
+    try {
+      const source = bucket(new URL(location.href).searchParams.get('utm_source') || '');
+      if (source) return source;
+      if (!document.referrer) return 'direct_or_unknown';
+      const ref = new URL(document.referrer);
+      return ref.origin === origin ? 'internal' : bucket(ref.hostname) || 'other';
+    } catch { return 'direct_or_unknown'; }
+  };
+  const uuid7 = () => {
+    const ms = Date.now().toString(16).padStart(12, '0');
+    return ms.slice(0,8)+'-'+ms.slice(8)+'-7'+crypto.randomUUID().slice(15);
+  };
+  const sessionPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+  let enabled = false, session = '', last = 0, source, startedAt, stop;
+  function send(event, fields={}) {
+    if (!enabled || blocked() || storage('localStorage',key)==='no') return;
+    const now = Date.now();
+    if (!session || now-last >= 1800000 || now-startedAt >= 86400000 || last>now) {
+      session = uuid7(); startedAt = now; source = classify();
+    }
+    last = now;
+    storage('sessionStorage',tab,JSON.stringify([session,last,startedAt,source]));
+    const properties = {
+      site, source_group:source, $session_id:session, $process_person_profile:false,
+      $ip:'0.0.0.0', $geoip_disable:true, $host:location.hostname, ...fields
+    };
+    fetch('https://us.i.posthog.com/i/v0/e/', {
+      method:'POST', credentials:'omit', referrerPolicy:'no-referrer',
+      redirect:'error', keepalive:true, headers:{'Content-Type':'text/plain;charset=UTF-8'},
+      body:JSON.stringify({api_key:token, distinct_id:session, event, properties})
+    }).catch(()=>{});
+  }
+  function start() {
+    if (enabled || blocked()) return;
+    enabled = true;
+    try {
+      const [id,t,b,g] = JSON.parse(storage('sessionStorage',tab) || '[]');
+      if (sessionPattern.test(id) && Number.isSafeInteger(t) && Number.isSafeInteger(b) &&
+          ['google','yahoo','bing','youtube','facebook','instagram','x','line','direct_or_unknown','internal','other'].includes(g)) {
+        session=id; last=t; startedAt=b; source=g;
+      }
+    } catch {}
+    const controller = new AbortController(), cleanup=[];
+    const on=(el,ev,fn)=>el.addEventListener(ev,fn,{signal:controller.signal});
+    stop=()=>{controller.abort();cleanup.forEach(f=>f());};
+    const view = path => send('$pageview', {$pathname:path,$current_url:origin+path});
+    view('/capital-technologies/');
+    const seen = new Set();
+    const once = (name,id) => {
+      if (seen.has(id)) return;
+      seen.add(id);
+      send(name,{area:id});
+    };
+    if ('IntersectionObserver' in window) {
+      const areas=new Map(), timers=new Map();
+      for (const id of ['brand-film','vision','services','approach','about','contact']) {
+        const el=document.getElementById(id);
+        if(el) areas.set(el.querySelector('h2') || el,id);
+      }
+      const services=['strategy','new_business','organization','dx_ai','finance','alliance'];
+      document.querySelectorAll('#services .svc').forEach((el,i)=>{if(services[i]) areas.set(el,services[i]);});
+      const observer=new IntersectionObserver(entries=>{
+        for(const entry of entries) {
+          const el=entry.target;
+          clearTimeout(timers.get(el));
+          if(entry.intersectionRatio>=0.5) timers.set(el,setTimeout(()=>{
+            if(!document.hidden) {
+              const id=areas.get(el);
+              once(services.includes(id)?'ct_service_view':'ct_section_view',id);
+              observer.unobserve(el);
+            }
+          },1500));
+        }
+      },{threshold:0.5});
+      areas.forEach((_,el)=>observer.observe(el));
+      cleanup.push(()=>{observer.disconnect();timers.forEach(clearTimeout);});
+    }
+    const played=new Set();
+    const films = {
+      'ct-make-it-real-20261211.mp4':'make_it_real',
+      'ct-the-next-move-20261119.mp4':'the_next_move',
+      'ct-brand-film-20260928.mp4':'brand_film'
+    };
+    document.querySelectorAll('#brand-film video').forEach(video=>{
+      const film=films[video.querySelector('source')?.getAttribute('src')?.split('/').pop()];
+      if(typeof film!=='string') return;
+      let active=false, milestones=new Set();
+      const playing=()=>{
+        if(active) return;
+        active=true; played.add(film);
+        send('ct_video_start',{film,second:Math.floor(video.currentTime)});
+      };
+      const position=reason=>{
+        if(!active) return;
+        active=false;
+        send('ct_video_stop',{film,reason,second:Math.floor(video.currentTime)});
+      };
+      on(video,'playing',playing);
+      if(!video.paused && !video.ended) playing();
+      on(video,'timeupdate',()=>{
+        if(!active || !video.duration || video.seeking) return;
+        for(const percent of [25,50,75]) {
+          if(!milestones.has(percent) && video.currentTime*100/video.duration>=percent) {
+            milestones.add(percent);send('ct_video_position',{film,percent});
+          }
+        }
+      });
+      on(video,'pause',()=>{if(!video.ended) position('pause');});
+      on(video,'ended',()=>{
+        active=false;milestones.clear();send('ct_video_end',{film});
+      });
+      on(window,'pagehide',()=>position('leave'));
+    });
+    on(document,'click',e=>{
+      const link=e.target.closest('a');
+      if(!link) return;
+      const dest=link.getAttribute('href') || '';
+      if(dest==='#contact') send('ct_contact_click',{area:link.closest('#brand-film')?'film':link.closest('header')?'header':'hero'});
+      if(dest.startsWith('mailto:')) send('ct_mail_click',{
+        area:link.closest('#about')?'about':'contact', after_video:played.size>0,
+        saw_make_it_real:played.has('make_it_real'),saw_the_next_move:played.has('the_next_move'),saw_brand_film:played.has('brand_film')
+      });
+    });
+
+  }
+  function apply(choice) {
+    if (blocked()) choice='no';
+    panel.hidden=choice==='yes'||choice==='no';
+    manage.hidden=blocked();
+    if(choice==='yes') start();
+    else {
+      enabled=false; stop?.(); session=''; storage('sessionStorage',tab,null);
+    }
+  }
+  manage.addEventListener('click',()=>{panel.hidden=false;panel.querySelector('button').focus();});
+  panel.querySelectorAll('button').forEach(button=>button.addEventListener('click',()=>{
+    const choice=button.dataset.choice;
+    storage('localStorage',key,choice);
+    apply(choice);
+  }));
+  window.addEventListener('storage',e=>{if(e.key===key || e.key===null) apply(storage('localStorage',key));});
+  window.addEventListener('pageshow',e=>{if(e.persisted) apply(storage('localStorage',key));});
+  apply(storage('localStorage',key));
+})();
+
+</script>
+    <!-- analytics:end -->
   </div>
 </footer>
 
